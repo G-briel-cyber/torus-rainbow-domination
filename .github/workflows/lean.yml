@@ -1,0 +1,25 @@
+name: Check mathematics
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Compile all proof modules
+        run: lake build
+      - name: Audit theorem dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          result=$(lake env lean Audit.lean)
+          printf '%s\n' "$result"
+          if grep -Eq 'sorryAx|ofReduceBool|ofReduceNat' <<< "$result"; then exit 1; fi
+      - name: Verify the explicit boards
+        run: python3 verify.py
