@@ -1,0 +1,12 @@
+/.lake/
+/temp/
+/backup/
+/__pycache__/
+*.pyc
+*.olean
+*.ilean
+*.aux
+*.log
+*.out
+/发布包/
+/作者联系草稿.txt

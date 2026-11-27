@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>棋盘接成环，红蓝灯要加多少？</title>
+<style>
+  :root{color-scheme:light;--fg:#192f30;--dim:#4e6463;--accent:#006550;--line:#ccd9d1;--paper:#fffef9}
+  *{box-sizing:border-box} body{margin:0;background:#f5f5ee;color:var(--fg);font:17px/1.8 system-ui,"Microsoft YaHei",sans-serif}main{max-width:900px;margin:auto;padding:34px 20px 68px}h1{font-size:clamp(28px,4.5vw,44px);line-height:1.22;margin:8px 0 15px}h2{font-size:1.35rem;margin:1.9rem 0 .4rem}h3{font-size:1.07rem;margin:1.25rem 0 .4rem}p{margin:.5rem 0}.tag,small{color:var(--dim)}.tag{font-size:.9rem;letter-spacing:.08em}a{color:var(--accent);text-underline-offset:3px}.note{border-left:4px solid var(--accent);padding:12px 16px;background:#e2efe7;margin:14px 0}.section{padding:16px;border:1px solid var(--line);background:var(--paper);border-radius:8px}.eq{font-family:Georgia,"Cambria Math",serif;font-size:1.14em;overflow-wrap:anywhere}label{white-space:nowrap}input,button{font:inherit}input[type=number]{width:5rem;padding:3px 5px;border:1px solid #a4b6ac;border-radius:5px}button.action{cursor:pointer;border:1px solid var(--accent);color:var(--accent);background:white;padding:3px 10px;border-radius:5px}.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:7px 0}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #a46302;outline-offset:2px}#boardwrap{overflow:auto;max-height:520px;border:1px solid var(--line);padding:2px;background:#fff}#board{border-collapse:separate;border-spacing:2px;line-height:1}#board td{padding:0}.tile{display:block;width:24px;height:24px;font:bold 11px/1 system-ui;border-radius:3px;border:1px solid #ced8d1;cursor:pointer;padding:0;color:#52615c;background:#f3f5f2}.red{color:#893018;background:#ffe3d7}.blue{color:#174c81;background:#dbeeff}.both{color:#612b70;background:#f4e1f7}.tile.nbr{box-shadow:inset 0 0 0 2px #176350}.tile.focus{box-shadow:inset 0 0 0 3px #e08d00}#result{font-weight:650}#detail{font-size:.92em;color:var(--dim)}.st{border-collapse:collapse}.st th,.st td{border:1px solid var(--line);padding:4px 12px;text-align:left}details{padding:9px 13px;border:1px solid var(--line);border-radius:6px;background:var(--paper);margin:12px 0}summary{cursor:pointer;color:var(--accent);font-weight:650}footer{font-size:.91em;color:var(--dim);margin-top:25px}@media print{main{max-width:none;padding:0}.section{display:none}body{background:white}a{color:inherit}details{break-inside:avoid}}
+</style>
+<main>
+ <div class="tag">图论手记 · 2026 年 11 月 27 日 · 未经同行评审的独立推导</div>
+ <h1>棋盘接成环，红蓝灯要加多少？</h1>
+ <p>棋盘有 m 行、n 列，上下边相连，左右边也相连。每格可以放红灯、蓝灯、两盏或不放。唯一要求是：每个空格的上下左右要能同时找到红、蓝两色。设 γ(m,n) 为至少要用的灯数，一格放两色算两盏。</p>
+ <p>设 t=⌈2m/3⌉（向上取整）。Brezovnik、Rupnik Poklukar 和 Žerovnik 已证明 γ(m,n) ≥ tn/2，并问：<b>固定宽度 m，不管条带有多长，最优灯数与这个下界的差是否有统一上限？</b>见<a href="BRZ-original.pdf#page=14">期刊原文第 14 页，第 5 节</a>；下界见第 5 页命题 3.4。</p>
+ <div class="note"><b>本次的答案是“有”。</b>对 m,n ≥ 3，<span class="eq">⌈tn/2⌉ ≤ γ(m,n) ≤ ⌊t(n+2)/2⌋</span>。所以误差至多 t，与 n 无关。核心改进在 m 除以 3 余 1 的情形；另外两个余数的有界性已经能从原论文推出。</div>
+ <h2>亲手核对一块棋盘</h2>
+ <div class="section"><div class="ctrl"><label>行数 m：<input id="m" type="number" value="7" min="3" max="40" step="1"></label><label>列数 n：<input id="n" type="number" value="84" min="3" max="200" step="1"></label><button class="action" id="run">重新布灯</button></div>
+ <div class="ctrl"><button class="action" data-size="4,8">4×8 小例子</button><button class="action" data-size="7,84">7×84 恰好最优</button><button class="action" data-size="7,83">7×83 观察接缝</button></div>
+ <p id="result" aria-live="polite"></p><div id="boardwrap"><table id="board" aria-label="红蓝布灯棋盘，左右上下都相连"></table></div>
+ <p id="detail" aria-live="polite">点选任意格，查看上下左右。R=红灯，B=蓝灯，双=两色，点号=空格。宽棋盘可以左右滚动。</p>
+ <small>程序检查每个空格的四个邻居。若“实际灯数”恰好等于数学下界，就证明这个尺寸真的最优。若大于下界，这个布置只提供上界。</small></div>
+ <h2>证明</h2>
+ <h3>一、先把左右方向拉到无限长</h3>
+ <p>行号 i 上下绕一圈，列号 j 可以是任何整数。给格子 (i,j) 编一个号 s：把 2i+j 除以 2m，取 0 到 2m−1 之间的余数。只有 s 是 3 的倍数才放灯。一列里的编号恰好遍历所有同奇偶的余数，所以偶数列放 ⌈t/2⌉ 盏，奇数列放 ⌊t/2⌋ 盏，平均正好 t/2。</p>
+ <p>例如 m=7，编号绕 14 个数一圈，只选 <b>0、3、6、9、12</b>。列重量于是交替是 3 和 2。这里有个陷阱：五个编号围成奇圈，不能简单地把编号依次染成红蓝。要沿棋盘上的格子来染。</p>
+ <h3>二、沿着向右前进的线交替染色</h3>
+ <p>在编号的圆圈上，从一个放灯编号走到下一个，间隔只有 1、2、3。对每个灯格 v，照下表接到一个后继灯格。坐标增量依次是“行、列”。</p>
+ <table class="st"><tr><th>编号间隔</th><th>从 v 到后继</th><th>由这对灯照顾的空格（相对于 v）</th></tr><tr><td>3</td><td>(1,1)：斜向右下</td><td>(0,1) 和 (1,0)：它们是小方块的另外两个角</td></tr><tr><td>2</td><td>(0,2)：向右两格</td><td>正中间的 (0,1)</td></tr><tr><td>1</td><td>(0,1)：向右一格</td><td>没有夹着空格</td></tr></table>
+ <p>表里每个空格都紧邻两端的灯，而且没有漏项：比前一个放灯编号多 1 的空格向左一步就找到 v；多 2 的空格向上一步就找到 v。每个放灯格也都有唯一的前驱，因为从上一编号到下一编号是一次平移。每一步都向右，所以这些线不会闭合。沿每条线红蓝交替，两端便总是异色。这就同时解决了所有空格。</p>
+ <h3>三、接回长度为 n 的环</h3>
+ <p>保留第 0 至第 n−1 列，把两端相接。原先第 0 列左边看见的是第 −1 列，所以把第 −1 列各行的颜色补到现在的左邻，也就是第 n−1 列。对称地，把原先第 n 列的颜色补到第 0 列。原有灯全部保留。这样任何仍然空着的格子都没有失去原来能看到的颜色。</p>
+ <p>成品总灯数因此不超过原条带中第 −1 至第 n 列的灯数。这 n+2 列从一列较轻的开始，交替相加，恰为 <b>⌊(n+2)t/2⌋</b>。配上原论文的下界，猜想得证。</p>
+ <details><summary>为什么已知下界确实是 tn/2？一个短计数证明</summary>
+ <p>记 sⱼ 为第 j 列的灯数。该列至少有 m−sⱼ 个空格，每个空格需要两种颜色。列内每盏灯最多帮助两个上下邻居，左右两列的每盏灯最多帮助本列一个格子。所以 sⱼ₋₁+4sⱼ+sⱼ₊₁ ≥ 2m。</p>
+ <p>写 m=3q+r，r 取 0、1、2，令 L=q+r/2=t/2，dⱼ=sⱼ−L。若 dⱼ&lt;0，由 sⱼ 为整数有 −2dⱼ ≥ r，故 dⱼ₋₁+dⱼ₊₁ ≥ −r−4dⱼ ≥ −2dⱼ。对所有低于 L 的列求和，左侧每个正数最多出现两次，这些正数之和足以填平所有负数之和。因此总灯数至少为 nL。这个下界应归原作者。</p></details>
+ <details><summary>怎么保证 7×84 能恰好只用 210 盏？</summary>
+ <p>以下是给上述交替染色选起点的显式方式。在放灯格 s=3a，令 H=t+(t mod 2)。取整数 h=a+t⌊(j−a)/H⌋，依 h 的奇偶分别放红、蓝灯。从一个放灯编号到下一个，通常 a、j 都加 1；绕回编号 0 的那一步，a 从 t−1 归零，j−a 恰好增加 H。两种情况 h 都恰好加 1。</p>
+ <p>若 t 为偶数，颜色由 a 的奇偶决定，2m 是水平方向的周期。若 t 为奇数，取 2m 和 2(t+1) 的最小公倍数作为周期即可：编号和颜色届时都会复原。m=7 时周期可取 84（14 与 12 的最小公倍数）。所以 84k 列自然合缝，不用添灯，总数是 84k×5/2=210k。下界也是 210k。</p></details>
+ <details><summary>还得到了什么？哪些数仍然不知道？</summary>
+ <p>每个固定宽度都有无穷多个长度恰好达到下界。误差 2γ−tn 对固定 m 最终还会周期性重复：英文稿用只记录相邻两列和有限误差预算的有限状态机给出证明。示例中的显式布灯周期不一定是最小周期，也不一定等于误差的周期。</p>
+ <p>若只在左右闭合时打乱行的配对，两个不等式仍成立：把两列补灯按该配对送到对应格即可。不能指望误差由一个对所有宽度都相同的常数控制：例如 m 是 3 的倍数、n 除以 3 余 2，交换长宽再用已有下界，就必须比 tn/2 至少多 m/3。还没有算出每一个 m,n 的精确最优值。</p></details>
+ <footer><p><a href="BRZ-original.pdf#page=14">原论文 PDF</a> · <a href="note.tex">英文证明稿（LaTeX 源文件）</a> · <a href="查新记录.md">文献核查记录</a> · <a href="verify.py">独立逐格检查器（Python）</a></p>
+ <p>原论文发表于 <i>Ars Mathematica Contemporanea</i>，<a href="https://doi.org/10.26493/1855-3974.3168.74d">DOI</a>。本手记为本次对话独立推导；查新有范围限制，未经外部同行审阅。页面可离线使用。</p></footer>
+</main>
+<script id="core">
+const mod=(x,k)=>((x%k)+k)%k;
+function strip(m,i,j){const s=mod(2*i+j,2*m);if(s%3!==0)return 0;const t=Math.ceil(2*m/3),a=s/3,H=t+t%2;return 1<<mod(a+t*Math.floor((j-a)/H),2);}
+function build(m,n){const g=Array.from({length:m},(_,i)=>Array.from({length:n},(_,j)=>strip(m,i,j)));for(let i=0;i<m;i++){g[i][0]|=strip(m,i,n);g[i][n-1]|=strip(m,i,-1);}return g;}
+function neighborCoords(m,n,i,j){return [[mod(i-1,m),j],[mod(i+1,m),j],[i,mod(j-1,n)],[i,mod(j+1,n)]];}
+function inspect(g){let w=0,e=0,blanks=0;for(let i=0;i<g.length;i++)for(let j=0;j<g[0].length;j++){const v=g[i][j];w+=[0,1,1,2][v];if(v)continue;blanks++;const both=neighborCoords(g.length,g[0].length,i,j).reduce((u,[a,b])=>u|g[a][b],0);if(both!==3)e++;}return {w,e,blanks};}
+</script>
+<script>
+const el=id=>document.getElementById(id), names=['空','红','蓝','红蓝'], marks=['·','R','B','双'], style=['',' red',' blue',' both'];let g=[],active=[];
+function pick(i,j){for(const [a,b] of active)el(`c${a}-${b}`).classList.remove('nbr','focus');const near=neighborCoords(g.length,g[0].length,i,j);for(const [a,b] of near)el(`c${a}-${b}`).classList.add('nbr');el(`c${i}-${j}`).classList.add('focus');active=[[i,j],...near];el('detail').textContent=`行 ${i}、列 ${j}（从 0 编号）：${names[g[i][j]]}。`+near.map(([a,b],d)=>`${['上','下','左','右'][d]}邻 (${a},${b})：${names[g[a][b]]}`).join('；')+'。';}
+function draw(){const m=Number(el('m').value),n=Number(el('n').value);if(!Number.isInteger(m)||!Number.isInteger(n)||m<3||m>40||n<3||n>200){el('result').textContent='演示范围：行数 3–40、列数 3–200，均为整数。';return;}active=[];g=build(m,n);const audit=inspect(g),t=Math.ceil(2*m/3),lo=Math.ceil(t*n/2),hi=Math.floor(t*(n+2)/2);el('result').textContent=`${m}×${n}：此方向下界 ${lo}，实际 ${audit.w}，定理上界 ${hi}。`+(audit.e?`有 ${audit.e} 个空格不合格。`:`${audit.blanks} 个空格逐一通过。`)+(audit.w===lo?' 此布置最优。':'');const table=el('board');table.replaceChildren();for(let i=0;i<m;i++){const tr=table.insertRow();for(let j=0;j<n;j++){const b=document.createElement('button');b.type='button';b.id=`c${i}-${j}`;b.className='tile'+style[g[i][j]];b.textContent=marks[g[i][j]];b.setAttribute('aria-label',`行 ${i}，列 ${j}，${names[g[i][j]]}`);b.onclick=()=>pick(i,j);tr.insertCell().append(b);}}el('detail').textContent='点选任意格查看邻居。R=红灯，B=蓝灯，双=两色，点号=空格；行、列从 0 编号，可左右滚动。';}
+el('run').onclick=draw;for(const b of document.querySelectorAll('[data-size]'))b.onclick=()=>{[el('m').value,el('n').value]=b.dataset.size.split(',');draw();};draw();
+</script></html>

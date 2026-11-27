@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[unicode,hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\G}{\gamma_{r2}}
+\newcommand{\T}{C_m\mathbin{\square} C_n}
+\DeclareMathOperator{\lcm}{lcm}
+\title{A bounded additive gap for two-rainbow domination on toroidal grids}
+\author{Research draft for independent verification}
+\date{27 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $t=\lceil 2m/3\rceil$. We give a local construction proving that the two-rainbow domination number of $\T$ lies between $\lceil tn/2\rceil$ and $\lfloor t(n+2)/2\rfloor$, for all $m,n\ge 3$. This gives an affirmative answer to the fixed-width bounded-gap question in the concluding section of Brezovnik, Rupnik Poklukar and \v{Z}erovnik. The construction attains the lower bound for infinitely many $n$ at each width. It uses an optimal-density singleton labelling of the infinite cylinder and folds two exterior columns across one seam. We also give the version for an arbitrary matching across the seam and a finite-state corollary for the optimal error. These are mathematical arguments; computational checks are supplementary.
+\end{abstract}
+
+\section{Problem and bounds}
+A two-rainbow dominating labelling of a graph assigns to each vertex a subset of $\{R,B\}$. Every empty vertex must see both colours among its neighbours. Its weight counts colours with multiplicity; $\G$ denotes the minimum weight. Here $C_m$ is a simple cycle, and both dimensions are at least three. Brezovnik, Rupnik Poklukar and \v{Z}erovnik \cite{BRZ} gave the lower bound $(q+r/2)n$ when $m=3q+r$ with $0\le r<3$. They conjectured that at fixed $m$ the difference between their lower bound and the optimum is bounded independently of $n$. For $r=0,2$ this boundedness already follows from their upper bounds; $r=1$ is the substantive missing slope. For related work on actual two-colour domination of cycle bundles see \cite{bundles}. A related bound at widths $3q+1$ for the different problem of ordinary domination on a product of \emph{directed} cycles is given in \cite{directed}; requiring two different witness colours is essential here.
+
+\begin{theorem}\label{main}
+Set $t=t_m=\lceil 2m/3\rceil$ and $L_m=t_m/2$. For every $m,n\ge3$,
+\[
+ \left\lceil L_m n\right\rceil \ \le\ \G(\T)\ \le\ \left\lfloor L_m(n+2)\right\rfloor.
+\]
+In particular, $0\le \G(\T)-L_m n\le t_m$. Equality with the lower bound holds whenever $n$ is a multiple of the following sufficient period (not asserted to be minimal):
+\[
+ P_m=\begin{cases}2m,&t_m\text{ even},\\
+ \lcm(2m,2(t_m+1)),&t_m\text{ odd}.
+ \end{cases}
+\]
+\end{theorem}
+
+\paragraph{Lower bound (known; short counting proof).}
+Let $s_j$ be the weight in the $j$th column of $m$ cells. There are at least $m-s_j$ empty cells. Each demands two colour incidences; a colour in column $j$ can supply at most two vertical incidences, while a colour in either adjacent column supplies at most one horizontal incidence. Thus
+\[
+ s_{j-1}+4s_j+s_{j+1}\ge 2m.
+\]
+Write $m=3q+r$, $0\le r<3$; then $L=L_m=q+r/2$. Put $d_j=s_j-L$. At a deficient column ($d_j<0$) one has $-2d_j\ge r$: for $r=1$ the deficit is at least $1/2$, for $r=2$ it is at least $1$. Consequently
+\[
+ d_{j-1}+d_{j+1}\ge -r-4d_j\ge -2d_j.
+\]
+On summing over deficient columns the total on the left is at most twice the sum of the positive $d_j$, since each has at most two appearances. This covers twice the total deficit. Hence $\sum_j d_j\ge0$ and integrality gives the asserted lower bound.
+
+\section{A singleton labelling of the infinite cylinder}
+Put $M=2m$ and use coordinates $(i,j)\in (\Z/m\Z)\times\Z$. The phase of a vertex is the standard representative $s=(2i+j)\bmod M$ in $[0,M-1]$. It is well defined across the vertical wrap. Occupy the phases
+\[
+ D=\{\,3a:0\le a<t\,\}.
+\]
+Successive cyclic gaps of $D$ are all $3$, except possibly the wrap gap $g=M-3(t-1)\in\{1,2,3\}$. In each column the phases run exactly once through the residues of the parity of $j$. Thus even columns have $\lceil t/2\rceil$ occupants and odd columns $\lfloor t/2\rfloor$.
+
+For a vertex $v$ at an occupied phase, let $F(v)$ be its successor in the next occupied phase. The following table specifies the displacement. The last column lists all intervening blank cells associated to this $v$ as offsets from $v$.
+\[
+\begin{array}{c|c|c}
+\text{phase gap}& F(v)-v &\text{blank offsets}\\\hline
+3&(1,1)&(0,1),\ (1,0)\\
+2&(0,2)&(0,1)\\
+1&(0,1)&\text{none}
+\end{array}
+\]
+Each listed blank is adjacent to both endpoints. Conversely, every blank at phase one past its preceding occupied phase is obtained by translating back by $(0,1)$, and each blank two past it by translating back by $(1,0)$. This also holds for the wrap gap with phases understood modulo $M$.
+
+The maps between successive phase classes are translations, so $F$ is a bijection of the occupied set. Every step increases $j$, hence the orbits are doubly infinite paths and can be alternately coloured. This observation avoids the false assumption that the cyclic list of occupied phases can itself be alternately coloured when $t$ is odd. Every blank now sees both colours by the table.
+
+For an explicit periodic choice, put $H=t+\mathbf1_{g=2}=t+(t\bmod 2)$. At a vertex of phase $3a$ define its colour by the parity of the integer
+\[
+ h(i,j)=a+t\left\lfloor\frac{j-a}{H}\right\rfloor.
+\]
+At a non-wrap step both $j$ and $a$ increase by one. At a wrap step $a$ resets from $t-1$ to zero and $j-a$ increases by exactly $H$. In both cases $h(F(v))=h(v)+1$. If $t$ is even, the parity depends only on $a$; if $t$ is odd it is preserved by a horizontal shift divisible by both $2m$ and $2H$. This proves horizontal periodicity with period $P_m$ as defined in Theorem~\ref{main}. For $P_m\mid n$ the labelling descends to the torus, where the even number of columns has total weight $nt/2$. The lower bound proves optimality. For example $m=7$, $t=5$, $P_7=84$, and $\G(C_7\square C_{84k})=210k$ for every positive $k$.
+
+\section{Closing a seam at any length}
+Unions of colours to repair boundary columns are also used in \cite[Section 4]{BRZ}. Here the starting cylinder pattern already has the required mean weight at every width, including $m\equiv1\pmod3$.
+Let $f_j(i)$ be the cylinder label in column $j$ at row $i$. Keep columns $0,\ldots,n-1$. At each row replace the first and last labels by
+\[
+ f_0(i)\cup f_n(i),\qquad f_{n-1}(i)\cup f_{-1}(i),
+\]
+respectively. No label is removed. A still-empty cell in column $0$ sees from column $n-1$ all the colours it previously saw in column $-1$. For a still-empty cell in column $n-1$, use the analogous statement about column $n$. The remaining cells retain all their witnesses. This is a two-rainbow dominating labelling on the torus. Its weight is at most the sum of the column weights from $-1$ through $n$, since taking unions can only save weight. These $n+2$ columns alternate the two counts above starting at the smaller count, so their total is exactly $\lfloor (n+2)t/2\rfloor$. This proves Theorem~\ref{main}.
+
+\paragraph{Width dependence.}
+No absolute constant in place of $t_m$ works for all widths relative to $L_m n$. Indeed, when $m\equiv0$ and $n\equiv2\pmod3$, transposing the known lower bound gives $\G(\T)\ge m L_n=mn/3+m/3$, whereas $nL_m=mn/3$. Thus the order $O(m)$ of a uniform-in-length error allowance is optimal in the worst case over widths. This observation is already implied by \cite{BRZ}.
+
+\paragraph{Twisted seam.}
+More generally, connect row $u$ in column $n-1$ to row $\pi(u)$ in column $0$, for \emph{any} permutation $\pi$ of the rows. Do not change the other column matchings. Add $f_{-1}(\pi(u))$ at $(u,n-1)$ and $f_n(u)$ at $(\pi(u),0)$. The same neighbourhood verification applies, and the two ghost-column weights are unchanged because $\pi$ is bijective. The incidence proof of the lower bound only uses matching edges between columns and still applies. Thus the same lower and upper inequalities hold, uniformly in $\pi$. For a cycle automorphism this includes the cycle bundles of \cite{bundles} (after normalizing all twist into one seam). For reflections the lower bound stated in their Theorem 2 is merely $\G>\lfloor m/3\rfloor n$; our bounded error is relative to $L_m n$, not relative to that weaker baseline. We assert exact periodic examples above only for the untwisted torus.
+
+\section{A finite-state consequence}
+\begin{corollary}
+For each fixed $m$, the integer sequence $2\G(\T)-nt_m$ is ultimately periodic in $n$.
+\end{corollary}
+\begin{proof}
+Use a finite digraph whose vertices are ordered pairs of labelled columns of height $m$. There is an arc $(A,B)\to(B,C)$ exactly when every empty cell of $B$ sees both colours in $A,B,C$ with row indices reduced modulo $m$. Give the arc weight $2w(B)-t_m$. For $n\ge3$, length-$n$ closed walks encode precisely the admissible cyclic labellings and their costs are the excesses $2w-nt_m$. No directed cycle has negative cost: if necessary, repeat it to length at least $3$ and use the lower bound. Add a zero-cost super-source to every vertex and take integer shortest-path distances $d(v)$. Replacing each arc cost $c(u,v)$ by $c(u,v)+d(u)-d(v)$ makes costs nonnegative without changing closed-walk costs.
+
+For every integer $b\in[0,2t_m]$, closed walks of cost at most $b$ can be recognized by a finite machine remembering the initial state, the current state and the cost spent so far (discard transitions over budget). The set of possible machine states after $n$ steps evolves by a fixed map on a finite power set, so acceptance is eventually periodic in $n$. Acceptance means that some possible state has returned to its initial vertex. By the theorem the optimal excess belongs to $[0,2t_m]$; it is the smallest accepted budget. Taking a common multiple of the finitely many eventual periods proves the claim. The computable period $P_m$ in Theorem~\ref{main} gives a subsequence of exact attainment; it is not claimed to be the eventual period of the excess.
+\end{proof}
+
+\paragraph{Status.} This draft was derived using an AI assistant. The prior-art search and finite checks are documented separately. No priority, peer review, or exact formula at every length is claimed. The bounds and the indicated equality families are proved, not inferred from finite computations.
+
+\begin{thebibliography}{9}
+\bibitem{BRZ} S. Brezovnik, D. Rupnik Poklukar and J. \v{Z}erovnik, The 2-rainbow domination number of Cartesian product of cycles, \emph{Ars Math. Contemp.} 25 (2025), P3.04. \href{https://doi.org/10.26493/1855-3974.3168.74d}{doi:10.26493/1855-3974.3168.74d}; \href{https://arxiv.org/abs/2409.18510}{arXiv:2409.18510} (2024), in particular Section 5.
+\bibitem{bundles} S. Brezovnik, D. Rupnik Poklukar and J. \v{Z}erovnik, The 2-rainbow domination number of Cartesian bundles over cycles, \emph{Cent. Eur. J. Oper. Res.} 33 (2025), 641--659. \href{https://doi.org/10.1007/s10100-024-00949-6}{doi:10.1007/s10100-024-00949-6}, in particular Section 3.4.
+\bibitem{directed} Z. Shao, E. Zhu and F. Lang, On the domination number of Cartesian product of two directed cycles, \emph{J. Appl. Math.} (2013), 619695. \href{https://doi.org/10.1155/2013/619695}{doi:10.1155/2013/619695}.
+\end{thebibliography}
+\end{document}
